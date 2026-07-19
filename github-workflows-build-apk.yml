@@ -1,0 +1,42 @@
+name: Build Debug APK
+
+# Jalan otomatis setiap kali ada push ke branch main,
+# atau bisa dipicu manual lewat tab "Actions" di GitHub (tombol "Run workflow").
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Ekstrak source.zip
+        run: |
+          unzip -o source.zip -d .
+          ls -la
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK Debug
+        working-directory: RandomVideoRemix
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RandomVideoRemix-debug-apk
+          path: RandomVideoRemix/app/build/outputs/apk/debug/app-debug.apk
